@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control y Trazabilidad — Academia de Conducción</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --checked-bg: #0f766e;
+      --checked-text: #ffffff;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sync-pill.loading {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .sync-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button.btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    button.btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.btn-reset {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    button.btn-reset:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    section.panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .panel-header span {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid-casillas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-talleres {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .casilla-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      text-align: center;
+    }
+
+    .casilla-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .casilla-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .casilla-btn.checked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .x-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .casilla-btn.checked .x-box {
+      background: var(--checked-bg);
+      border-color: var(--checked-bg);
+      color: var(--checked-text);
+    }
+
+    .casilla-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .casilla-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .casilla-btn.checked .casilla-sub {
+      color: var(--accent);
+    }
+
+    .casilla-meta {
+      font-size: 0.7rem;
+      color: #334155;
+      line-height: 1.25;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    /* Pestaña desplegable de trazabilidad */
+    details.trazabilidad-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    details.trazabilidad-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.08rem;
+      background: #f8fafc;
+      user-select: none;
+      gap: 10px;
+    }
+
+    details.trazabilidad-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.trazabilidad-panel > summary:hover {
+      background: #f1f5f9;
+    }
+
+    .summary-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .trazabilidad-body {
+      padding: 18px 24px 24px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.log-table th,
+    table.log-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    table.log-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .tag-marked {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-unmarked {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-log {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0;
+    }
+
+    /* Modal para solicitar nombre */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-card input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .modal-card input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      border-color: var(--accent) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Seguimiento y Trazabilidad — Clases y Talleres</h1>
+          <p>Sincronizado en tiempo real con Google Sheets. Al marcar o desmarcar una casilla se registra quién lo hizo y la fecha.</p>
+        </div>
+        <span class="sync-pill loading" id="sync-status">Cargando datos...</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">Teorías vistas</div>
+          <div class="stat-value" id="stat-teorias">0 / 25</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Talleres vistos</div>
+          <div class="stat-value" id="stat-talleres">0 / 4</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Progreso total</div>
+          <div class="stat-value" id="stat-total">0 / 29</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions">
+      <button type="button" class="btn" id="btn-refresh">Actualizar ahora</button>
+      <button type="button" class="btn" id="btn-preloaded">Restaurar avance inicial</button>
+      <button type="button" class="btn btn-reset" id="btn-clear">Limpiar todas las X</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Teorías (25 casillas)</h2>
+        <span id="counter-teorias">0 de 25 marcadas</span>
+      </div>
+      <div class="grid-casillas" id="teorias-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Talleres (4 casillas)</h2>
+        <span id="counter-talleres">0 de 4 marcados</span>
+      </div>
+      <div class="grid-talleres" id="talleres-grid"></div>
+    </section>
+
+    <details class="trazabilidad-panel" id="trazabilidad-details">
+      <summary>
+        <span>Pestaña desplegable de Trazabilidad (Quién marcó y Fecha)</span>
+        <span class="summary-badge" id="badge-logs">0 registros</span>
+      </summary>
+      <div class="trazabilidad-body">
+        <div class="table-wrap" id="log-container"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Modal para solicitar nombre -->
+  <div class="modal-backdrop" id="name-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Registrar movimiento</h3>
+      <p id="modal-desc">Escribe el nombre de quien marca o desmarca esta clase.</p>
+      <input type="text" id="actor-name-input" placeholder="Ej. Juan José o María Fernanda" autocomplete="name" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (termina en /exec)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFOrF5J9v-Vh0CGrOeQoyhdGYb2IFA_IxV3m-Uc9VykGCRdFV9Km59AQHveFCl8-br9A/exec";
+    const LAST_ACTOR_KEY = "academia_conduccion_ultimo_actor_v1";
+
+    let state = { checkedMap: {}, logs: [] };
+    let isBusy = false;
+    let pendingAction = null;
+
+    const syncPill = document.getElementById("sync-status");
+    const modal = document.getElementById("name-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDesc = document.getElementById("modal-desc");
+    const actorInput = document.getElementById("actor-name-input");
+    const modalCancel = document.getElementById("modal-cancel");
+    const modalConfirm = document.getElementById("modal-confirm");
+
+    function setSyncStatus(mode, text) {
+      syncPill.className = `sync-pill ${mode}`;
+      syncPill.textContent = text;
+    }
+
+    function setBusy(busy) {
+      isBusy = busy;
+      document.querySelectorAll("button.btn, button.casilla-btn").forEach((el) => {
+        el.disabled = busy;
+      });
+    }
+
+    function formatNum(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    async function fetchRemoteState(silent = false) {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
+        setSyncStatus("error", "Falta configurar SCRIPT_URL");
+        return;
+      }
+
+      if (!silent) {
+        setSyncStatus("loading", "Sincronizando...");
+        setBusy(true);
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "GET" });
+        const data = await res.json();
+        if (data && data.ok) {
+          state.checkedMap = data.checkedMap || {};
+          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          render();
+          setSyncStatus("", "Sincronizado con Google Sheets");
+        } else {
+          setSyncStatus("error", "Error al leer Google Sheets");
+        }
+      } catch (err) {
+        setSyncStatus("error", "Sin conexión con Google Sheets");
+      } finally {
+        if (!silent) setBusy(false);
+      }
+    }
+
+    async function sendRemoteAction(payload) {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
+        alert("Primero debes pegar la URL de Google Apps Script en SCRIPT_URL.");
+        return;
+      }
+
+      setSyncStatus("loading", "Guardando en Google Sheets...");
+      setBusy(true);
+
+      try {
+        // text/plain evita el preflight CORS de Apps Script y llega limpio en e.postData.contents
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          state.checkedMap = data.checkedMap || {};
+          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          render();
+          setSyncStatus("", "Guardado y sincronizado");
+        } else {
+          setSyncStatus("error", "No se pudo guardar");
+        }
+      } catch (err) {
+        setSyncStatus("error", "Error de red al guardar");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function openNameModal({ title, description, onConfirm }) {
+      pendingAction = onConfirm;
+      modalTitle.textContent = title;
+      modalDesc.textContent = description;
+      actorInput.value = localStorage.getItem(LAST_ACTOR_KEY) || "";
+      modal.classList.add("open");
+      setTimeout(() => actorInput.focus(), 40);
+    }
+
+    function closeNameModal() {
+      pendingAction = null;
+      modal.classList.remove("open");
+    }
+
+    function submitNameModal() {
+      const name = actorInput.value.trim();
+      if (!name) {
+        actorInput.focus();
+        actorInput.setAttribute("placeholder", "Por favor ingresa un nombre...");
+        return;
+      }
+      localStorage.setItem(LAST_ACTOR_KEY, name);
+      const callback = pendingAction;
+      closeNameModal();
+      if (typeof callback === "function") {
+        callback(name);
+      }
+    }
+
+    modalCancel.addEventListener("click", closeNameModal);
+    modalConfirm.addEventListener("click", submitNameModal);
+    actorInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitNameModal();
+      } else if (e.key === "Escape") {
+        closeNameModal();
+      }
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeNameModal();
+    });
+
+    function handleToggleItem(type, num, label) {
+      if (isBusy) return;
+      const key = `${type}-${num}`;
+      const isChecked = Boolean(state.checkedMap[key]);
+      const verb = isChecked ? "quitar la X de" : "marcar con X";
+
+      openNameModal({
+        title: `${isChecked ? "Quitar X" : "Marcar con X"} — ${label}`,
+        description: `¿Quién va a ${verb} ${label}? Quedará guardado en Google Sheets con fecha y hora.`,
+        onConfirm: (actorName) => {
+          sendRemoteAction({
+            actionType: "toggle",
+            itemId: key,
+            itemLabel: label,
+            mark: !isChecked,
+            by: actorName
+          });
+        }
+      });
+    }
+
+    function createButton(type, num, label) {
+      const key = `${type}-${num}`;
+      const record = state.checkedMap[key];
+      const isChecked = Boolean(record);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `casilla-btn${isChecked ? " checked" : ""}`;
+      btn.setAttribute("aria-pressed", String(isChecked));
+      btn.disabled = isBusy;
+
+      btn.innerHTML = `
+        <span class="x-box" aria-hidden="true">${isChecked ? "X" : ""}</span>
+        <span class="casilla-label">${label}</span>
+        <span class="casilla-sub">${isChecked ? "Vista" : "Pendiente"}</span>
+        ${isChecked ? `<span class="casilla-meta">Por: ${record.by}<br>${record.date}</span>` : ""}
+      `;
+
+      btn.addEventListener("click", () => handleToggleItem(type, num, label));
+      return btn;
+    }
+
+    function renderLogs() {
+      const logContainer = document.getElementById("log-container");
+      const badgeLogs = document.getElementById("badge-logs");
+      badgeLogs.textContent = `${state.logs.length} ${state.logs.length === 1 ? "registro" : "registros"}`;
+
+      if (!state.logs.length) {
+        logContainer.innerHTML = `<p class="empty-log">Aún no hay movimientos registrados en la trazabilidad.</p>`;
+        return;
+      }
+
+      const rows = state.logs
+        .map(
+          (entry) => `
+            <tr>
+              <td><strong>${entry.itemLabel}</strong></td>
+              <td>
+                <span class="${String(entry.action).includes("Marcada") ? "tag-marked" : "tag-unmarked"}">
+                  ${entry.action}
+                </span>
+              </td>
+              <td>${entry.by}</td>
+              <td>${entry.date}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      logContainer.innerHTML = `
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Clase / Taller</th>
+              <th>Movimiento</th>
+              <th>Marcado por</th>
+              <th>Fecha y hora</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function render() {
+      const teoriasGrid = document.getElementById("teorias-grid");
+      const talleresGrid = document.getElementById("talleres-grid");
+      teoriasGrid.innerHTML = "";
+      talleresGrid.innerHTML = "";
+
+      let teoriasMarcadas = 0;
+      let talleresMarcados = 0;
+
+      for (let i = 1; i <= 25; i++) {
+        if (state.checkedMap[`teoria-${i}`]) teoriasMarcadas++;
+        teoriasGrid.appendChild(createButton("teoria", i, `Teoría ${formatNum(i)}`));
+      }
+
+      for (let j = 1; j <= 4; j++) {
+        if (state.checkedMap[`taller-${j}`]) talleresMarcados++;
+        talleresGrid.appendChild(createButton("taller", j, `Taller ${formatNum(j)}`));
+      }
+
+      const totalMarcadas = teoriasMarcadas + talleresMarcados;
+      document.getElementById("stat-teorias").textContent = `${teoriasMarcadas} / 25`;
+      document.getElementById("stat-talleres").textContent = `${talleresMarcados} / 4`;
+      document.getElementById("stat-total").textContent = `${totalMarcadas} / 29`;
+      document.getElementById("counter-teorias").textContent = `${teoriasMarcadas} de 25 marcadas`;
+      document.getElementById("counter-talleres").textContent = `${talleresMarcados} de 4 marcados`;
+
+      renderLogs();
+    }
+
+    document.getElementById("btn-refresh").addEventListener("click", () => {
+      if (!isBusy) fetchRemoteState(false);
+    });
+
+    document.getElementById("btn-preloaded").addEventListener("click", () => {
+      if (isBusy) return;
+      openNameModal({
+        title: "Restaurar avance inicial",
+        description: "¿Quién restaura el avance inicial (Teorías 2, 9, 14, 15, 16, 17 y Talleres 1 y 4)?",
+        onConfirm: (actorName) => {
+          sendRemoteAction({ actionType: "restore", by: actorName });
+        }
+      });
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (isBusy) return;
+      openNameModal({
+        title: "Limpiar todas las X",
+        description: "¿Quién limpia todas las casillas marcadas? Quedará registrado en Google Sheets.",
+        onConfirm: (actorName) => {
+          sendRemoteAction({ actionType: "clear", by: actorName });
+        }
+      });
+    });
+
+    // Carga inicial y refresco automático cada 20 segundos para ver cambios del otro dispositivo
+    render();
+    fetchRemoteState(false);
+    setInterval(() => {
+      if (!isBusy && !modal.classList.contains("open")) {
+        fetchRemoteState(true);
+      }
+    }, 20000);
+  </script>
+</body>
+</html>
